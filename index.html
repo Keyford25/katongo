@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction to ICT Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        .container-box {
+            max-width: 800px;
+        }
+        .option-btn {
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .option-btn:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        .selected {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+        }
+
+        /* --- MOVING TEXT ANIMATION (Right to Left) --- */
+        @keyframes scrollText {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            background: #4f46e5;
+            color: white;
+            padding: 8px 0;
+            white-space: nowrap;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+        }
+        .scrolling-text {
+            display: inline-block;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: scrollText 15s linear infinite;
+        }
+
+        /* --- ROTATING TITLE ANIMATION --- */
+        @keyframes rotateTitle {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .rotating-section {
+            display: flex;
+            justify-content: center;
+            margin-top: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        .rotating-text {
+            display: inline-block;
+            animation: rotateTitle 15s linear infinite;
+            transform-origin: center;
+        }
+    </style>
+</head>
+<body class="p-4 pt-16 md:p-8 md:pt-20 flex justify-center min-h-screen">
+
+    <div class="scrolling-container">
+        <div class="scrolling-text">
+            Prepared By Mr. Katongo • Introduction to ICT Quiz • Knowledge is Power • Prepared By Mr. Katongo • 
+        </div>
+    </div>
+
+    <div class="container-box w-full">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-indigo-700 mb-2">Introduction to ICT Quiz</h1>
+            <p class="text-gray-600 font-medium">Test your knowledge on the basics of computers!</p>
+        </header>
+
+        <div id="userInput" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl border border-gray-200 mb-6">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Learner Details</h2>
+            <div class="space-y-4">
+                <div>
+                    <label for="learnerName" class="block text-sm font-medium text-gray-700">Learner Name</label>
+                    <input type="text" id="learnerName" placeholder="Enter your full name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label for="learnerId" class="block text-sm font-medium text-gray-700">Learner ID</label>
+                    <input type="text" id="learnerId" placeholder="Enter your ID or Student Number" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+            </div>
+            <button id="startQuizButton" class="w-full mt-6 bg-green-500 text-white font-semibold py-3 rounded-xl shadow-lg hover:bg-green-600 transition duration-150" disabled>
+                Start Quiz
+            </button>
+        </div>
+        
+        <div id="timerDisplay" class="text-right text-xl font-bold text-gray-700 mb-4 hidden">
+            Time: <span id="timeElapsed" class="text-indigo-600">00:00</span>
+        </div>
+        
+        <div id="quizContainer" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl border border-gray-200 hidden">
+            <div id="questionView">
+                <p id="progress" class="text-sm font-semibold text-indigo-500 mb-3"></p>
+                <div class="mb-6 p-4 bg-gray-50 border-l-4 border-indigo-400 rounded-lg shadow-sm">
+                    <h2 id="questionText" class="text-xl font-bold text-gray-800 whitespace-pre-wrap"></h2>
+                </div>
+                <div id="optionsContainer" class="space-y-4 mb-8"></div>
+                <div class="flex justify-between items-center">
+                    <p id="hintText" class="text-sm text-gray-500 italic"></p>
+                    <button id="nextButton" class="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 disabled:opacity-50 transition duration-150" disabled>Next</button>
+                </div>
+            </div>
+
+            <div id="resultsView" class="hidden">
+                <h2 class="text-3xl font-bold text-center text-green-700 mb-4">Quiz Complete!</h2>
+                <div id="scoreBox" class="text-center mb-8 p-6 bg-green-50 rounded-lg border border-green-300">
+                    <p class="text-lg text-gray-800">Final Score</p>
+                    <p class="text-5xl font-extrabold text-green-600 my-2"><span id="finalScore"></span> / <span id="totalQuestions"></span></p>
+                    <p class="text-2xl font-bold text-indigo-600">Percentage: <span id="finalPercentage"></span>%</p>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">Review</h3>
+                <div id="reviewContainer" class="space-y-6"></div>
+                <button id="restartButton" class="w-full mt-10 bg-indigo-500 text-white font-semibold py-3 rounded-xl shadow-lg hover:bg-indigo-600 transition duration-150">Restart Quiz</button>
+            </div>
+        </div>
+
+        <footer class="rotating-section">
+            <div class="rotating-text text-lg font-bold text-indigo-500 bg-white px-6 py-3 rounded-full shadow-md border border-indigo-100">
+                Prepared By Mr. Katongo
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const QUIZ_QUESTIONS = [
+            {
+                question: "According to the presentation, what are the three primary actions a computer performs on data?",
+                hint: "Think about the functional flow: Input, then what happens, then the result.",
+                answerOptions: [
+                    { text: "Accepts, processes, and generates output", rationale: "This is the core definition of a computer's operation.", isCorrect: true },
+                    { text: "Types, prints, and saves", rationale: "These are specific tasks, not the fundamental functional definition.", isCorrect: false },
+                    { text: "Records, deletes, and displays", rationale: "These are file management actions.", isCorrect: false },
+                    { text: "Connects, searches, and downloads", rationale: "These describe networking usage.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which type of computer represents data as variable across a continuous range of values?",
+                hint: "One uses bits (0 and 1), the other uses smooth, continuous signals.",
+                answerOptions: [
+                    { text: "Digital Computer", rationale: "Digital computers use discrete 0s and 1s.", isCorrect: false },
+                    { text: "Analog Computer", rationale: "Analog computers represent data as variables across a continuous range.", isCorrect: true },
+                    { text: "Mainframe", rationale: "Mainframe describes size, not the method of data representation.", isCorrect: false },
+                    { text: "Hybrid Computer", rationale: "Hybrid combines both, but the question asks for the one that is strictly continuous.", isCorrect: false }
+                ]
+            },
+            {
+                question: "A traffic light control system is an example of which classification?",
+                hint: "Does this device perform many different tasks or just one dedicated job?",
+                answerOptions: [
+                    { text: "General-Purpose Computer", rationale: "These are designed for many tasks, like a PC.", isCorrect: false },
+                    { text: "Special-Purpose Computer", rationale: "These are dedicated to a single task, like controlling signals.", isCorrect: true },
+                    { text: "Supercomputer", rationale: "Supercomputers are for massive scientific math.", isCorrect: false },
+                    { text: "Mainframe", rationale: "Mainframes handle hundreds of users at once.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which size classification is the smallest and based on microprocessors?",
+                hint: "The name starts with a prefix meaning 'very small'.",
+                answerOptions: [
+                    { text: "Mini Computers", rationale: "Mini computers are mid-sized servers.", isCorrect: false },
+                    { text: "Mainframe Computers", rationale: "Mainframes are very large systems.", isCorrect: false },
+                    { text: "Microcomputers", rationale: "These are the smallest, using microprocessors (e.g., PCs, laptops).", isCorrect: true },
+                    { text: "Supercomputers", rationale: "These are the largest and most powerful.", isCorrect: false }
+                ]
+            },
+            {
+                question: "What technology defined the First Generation of computers (1940-1956)?",
+                hint: "These components were very large, glass, and produced a lot of heat.",
+                answerOptions: [
+                    { text: "Transistors", rationale: "Transistors were for the 2nd generation.", isCorrect: false },
+                    { text: "Vacuum Tubes", rationale: "First-gen computers used vacuum tubes for circuitry.", isCorrect: true },
+                    { text: "Integrated Circuits", rationale: "ICs defined the 3rd generation.", isCorrect: false },
+                    { text: "Microprocessors", rationale: "Microprocessors define the 4th generation.", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which characteristic refers to a computer's ability to perform different types of tasks with ease?",
+                hint: "A person with many different skills is often called this.",
+                answerOptions: [
+                    { text: "Diligence", rationale: "Diligence means working long hours without fatigue.", isCorrect: false },
+                    { text: "Versatility", rationale: "Versatility allows a computer to switch between vastly different tasks.", isCorrect: true },
+                    { text: "Accuracy", rationale: "Accuracy refers to the precision of the results.", isCorrect: false },
+                    { text: "Speed", rationale: "Speed refers to how fast it processes.", isCorrect: false }
+                ]
+            },
+            {
+                question: "When did users first start using keyboards and monitors instead of punched cards?",
+                hint: "This was the generation of Integrated Circuits (ICs).",
+                answerOptions: [
+                    { text: "Second Generation", rationale: "Second-gen still used punched cards.", isCorrect: false },
+                    { text: "Third Generation", rationale: "The 3rd gen introduced monitors and keyboards as interfaces.", isCorrect: true },
+                    { text: "Fourth Generation", rationale: "While still used here, the transition happened in the 3rd.", isCorrect: false },
+                    { text: "Fifth Generation", rationale: "5th gen is focused on Artificial Intelligence.", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is the primary goal of Fifth Generation computing?",
+                hint: "Think about 'Artificial Intelligence'.",
+                answerOptions: [
+                    { text: "To use transistors", rationale: "This was the 2nd generation goal.", isCorrect: false },
+                    { text: "To develop machines capable of learning and self-organization", rationale: "This is the core goal of AI and the 5th generation.", isCorrect: true },
+                    { text: "To use microprocessors", rationale: "This was the 4th generation achievement.", isCorrect: false },
+                    { text: "To use vacuum tubes", rationale: "This was the 1st generation technology.", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is the definition of a 'Program'?",
+                hint: "It is a set of rules or commands the computer follows.",
+                answerOptions: [
+                    { text: "The physical screen", rationale: "This is hardware.", isCorrect: false },
+                    { text: "Raw facts with no meaning", rationale: "This is data.", isCorrect: false },
+                    { text: "A set of instructions written in a computer language", rationale: "A program tells the computer exactly how to perform a task.", isCorrect: true },
+                    { text: "The person using the machine", rationale: "This is the user.", isCorrect: false }
+                ]
+            },
+            {
+                question: "In ICT, what is 'Data' defined as?",
+                hint: "The raw material before it is processed.",
+                answerOptions: [
+                    { text: "Physical wires", rationale: "This is hardware.", isCorrect: false },
+                    { text: "Instructions", rationale: "This is software/programs.", isCorrect: false },
+                    { text: "Isolated values or raw facts", rationale: "Data is the raw input that has little meaning until processed.", isCorrect: true },
+                    { text: "The final result", rationale: "The final result is Information.", isCorrect: false }
+                ]
+            }
+        ];
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userResponses = [];
+        let selectedOptionIndex = null;
+        let startTime = null;
+        let timerInterval = null;
+
+        const learnerNameEl = document.getElementById('learnerName');
+        const learnerIdEl = document.getElementById('learnerId');
+        const startQuizButton = document.getElementById('startQuizButton');
+        const quizContainerEl = document.getElementById('quizContainer');
+        const userInputEl = document.getElementById('userInput');
+        const timeElapsedEl = document.getElementById('timeElapsed');
+        const timerDisplayEl = document.getElementById('timerDisplay');
+        const questionViewEl = document.getElementById('questionView');
+        const resultsViewEl = document.getElementById('resultsView');
+        const nextButton = document.getElementById('nextButton');
+        const optionsContainerEl = document.getElementById('optionsContainer');
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                timeElapsedEl.textContent = formatTime(elapsed);
+            }, 1000);
+        }
+
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userResponses = [];
+            questions = [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5);
+            
+            userInputEl.classList.remove('hidden');
+            quizContainerEl.classList.add('hidden');
+            resultsViewEl.classList.add('hidden');
+            timerDisplayEl.classList.add('hidden');
+            
+            learnerNameEl.value = "";
+            learnerIdEl.value = "";
+            toggleStartButton();
+        }
+
+        function startQuiz() {
+            userInputEl.classList.add('hidden');
+            quizContainerEl.classList.remove('hidden');
+            questionViewEl.classList.remove('hidden');
+            timerDisplayEl.classList.remove('hidden');
+            startTimer();
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const q = questions[currentQuestionIndex];
+            selectedOptionIndex = null;
+            nextButton.disabled = true;
+
+            document.getElementById('progress').textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('hintText').textContent = `Hint: ${q.hint}`;
+
+            optionsContainerEl.innerHTML = '';
+            q.answerOptions.forEach((opt, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn p-4 bg-white border-2 border-gray-200 rounded-lg shadow-sm';
+                btn.textContent = opt.text;
+                btn.onclick = () => {
+                    Array.from(optionsContainerEl.children).forEach(c => c.classList.remove('selected', 'border-indigo-600', 'bg-indigo-50'));
+                    btn.classList.add('selected', 'border-indigo-600', 'bg-indigo-50');
+                    selectedOptionIndex = i;
+                    nextButton.disabled = false;
+                };
+                optionsContainerEl.appendChild(btn);
+            });
+        }
+
+        function handleNext() {
+            const q = questions[currentQuestionIndex];
+            const sel = q.answerOptions[selectedOptionIndex];
+            
+            userResponses.push({
+                question: q.question,
+                userChoice: sel.text,
+                correctChoice: q.answerOptions.find(o => o.isCorrect).text,
+                isCorrect: sel.isCorrect,
+                rationale: sel.isCorrect ? sel.rationale : q.answerOptions.find(o => o.isCorrect).rationale
+            });
+
+            if (sel.isCorrect) score++;
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            questionViewEl.classList.add('hidden');
+            resultsViewEl.classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            document.getElementById('finalPercentage').textContent = percentage;
+
+            const reviewContainer = document.getElementById('reviewContainer');
+            reviewContainer.innerHTML = '';
+            userResponses.forEach((res, i) => {
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-lg border-l-4 ${res.isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                div.innerHTML = `
+                    <p class="font-bold">${res.isCorrect ? '✅' : '❌'} Question ${i+1}: ${res.question}</p>
+                    <p class="text-sm mt-1"><strong>Your Answer:</strong> ${res.userChoice}</p>
+                    ${!res.isCorrect ? `<p class="text-sm"><strong>Correct Answer:</strong> ${res.correctChoice}</p>` : ''}
+                    <p class="text-sm mt-2 italic"><strong>Rationale:</strong> ${res.rationale}</p>
+                `;
+                reviewContainer.appendChild(div);
+            });
+        }
+
+        const toggleStartButton = () => {
+            startQuizButton.disabled = !(learnerNameEl.value.trim() && learnerIdEl.value.trim());
+        };
+
+        learnerNameEl.oninput = toggleStartButton;
+        learnerIdEl.oninput = toggleStartButton;
+        startQuizButton.onclick = startQuiz;
+        nextButton.onclick = handleNext;
+        document.getElementById('restartButton').onclick = initQuiz;
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
